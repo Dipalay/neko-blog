@@ -14,7 +14,7 @@ h1{font-family:'Press Start 2P';font-size:clamp(18px,4vw,34px);text-align:center
 .marquee{background:#2f6bff;color:#fff;border-top:3px dashed #fff;border-bottom:3px dashed #fff;overflow:hidden;white-space:nowrap}
 .marquee span{display:inline-block;padding-left:100%;animation:m 18s linear infinite}
 @keyframes m{to{transform:translateX(-100%)}}
-.win{position:absolute;background:#121c26;border:3px solid #4a2a5a;border-radius:10px;box-shadow:6px 6px 0 #2f6bff;min-width:260px;animation:pop .5s backwards}
+.win{z-index:3;position:absolute;background:#121c26;border:3px solid #4a2a5a;border-radius:10px;box-shadow:6px 6px 0 #2f6bff;min-width:260px;animation:pop .5s backwards}
 @keyframes pop{from{transform:scale(0) rotate(-20deg)}}
 .win .bar{cursor:grab;background:linear-gradient(90deg,#00e5ff,#2f6bff);color:#000;padding:4px 10px;font-family:'Press Start 2P';font-size:10px;display:flex;justify-content:space-between;border-radius:6px 6px 0 0;user-select:none}
 .win .bar:active{cursor:grabbing}
@@ -118,9 +118,75 @@ body{font-size:20px}
 .win .bar{cursor:default}
 .win .body{overflow-wrap:anywhere}
 }
+
+/* Desktop shortcuts */
+#desktopShortcuts{position:absolute;top:160px;left:50%;transform:translateX(-50%);width:300px;height:228px;z-index:2;user-select:none;pointer-events:none}
+.desktop-shortcut{pointer-events:auto;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:88px;height:94px;padding:4px;border:2px solid transparent;border-radius:8px;background:transparent;color:#d6e4f0;font:inherit;font-size:19px;line-height:1;cursor:pointer;touch-action:none;text-shadow:2px 2px #000}
+.desktop-shortcut svg{width:46px;height:46px;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 #050a12);transition:transform .15s}
+.desktop-shortcut:hover,.desktop-shortcut:focus-visible{background:#1b3450;border-color:#2f6bff;outline:none}
+.desktop-shortcut:hover svg,.desktop-shortcut:focus-visible svg{transform:translateY(-3px)}
+.desktop-shortcut.dragging{background:#1b3450;border-color:#00e5ff;cursor:grabbing;z-index:5}
+#resetShortcuts{pointer-events:auto;position:absolute;left:50%;bottom:0;transform:translateX(-50%);border:0;background:transparent;color:#8296ab;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+#resetShortcuts:hover,#resetShortcuts:focus-visible{color:#00e5ff;text-decoration:underline}
+@media(min-width:1220px) and (max-width:1340px){#desktopShortcuts{left:55%}}
+@media(min-width:801px) and (max-width:1219px){
+#desktopShortcuts{top:102px;width:min(500px,90vw);height:44px;display:flex;justify-content:center;gap:3px}
+.desktop-shortcut{position:static;width:auto;height:42px;flex-direction:row;gap:3px;font-size:16px;touch-action:auto}
+.desktop-shortcut svg{width:25px;height:25px}
+#resetShortcuts{display:none}
+}
+@media(max-width:800px){
+#desktopShortcuts{position:relative;top:auto;left:auto;transform:none;width:auto;height:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:12px}
+.desktop-shortcut{position:static;width:68px;height:68px;font-size:15px;touch-action:auto}
+.desktop-shortcut svg{width:32px;height:32px}
+#resetShortcuts{display:none}
+}
+@media(prefers-reduced-motion:reduce){.desktop-shortcut svg{transition:none}}
 </style></head><body>
 <h1>⚔ ~ my base ~ ⚔</h1>
 <div class="marquee"><span>★ welcome to my base ★ drag the windows around! ★ play some music ★ click the furry ★ more coming soon ★</span></div>
+
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+<defs>
+<symbol id="icon-games" viewBox="0 0 32 32"><g shape-rendering="crispEdges">
+<path fill="#141d30" d="M7 8h18v3h3v3h2v11h-3v3h-5l-5-6h-3l-5 6H5l-3-3V14h2v-3h3z"/>
+<path fill="#2f6bff" d="M8 9h16v3h4v11h-2v3h-3l-5-6h-5l-5 6H5v-3H4V14h2v-3h2z"/>
+<path fill="#00e5ff" d="M8 10h15v3H8zM7 14h3v3h3v3h-3v3H7v-3H4v-3h3z"/>
+<path fill="#ffb800" d="M21 15h3v3h-3z"/><path fill="#ff7043" d="M24 19h3v3h-3z"/>
+</g></symbol>
+<symbol id="icon-art" viewBox="0 0 32 32"><g shape-rendering="crispEdges">
+<path fill="#4a2a5a" d="M10 3h12v3h5v4h3v11h-4v3h-7v5H9v-3H5v-5H2V11h4V6h4z"/>
+<path fill="#ffbd72" d="M10 5h11v3h5v4h3v7h-5v3h-8v5H9v-3H6v-5H4v-7h4V8h2z"/>
+<path fill="#ff5470" d="M9 10h4v4H9z"/><path fill="#2f6bff" d="M15 7h4v4h-4z"/>
+<path fill="#39ff14" d="M21 11h4v4h-4z"/><path fill="#00e5ff" d="M7 17h4v4H7z"/>
+<path fill="#4a2a5a" d="M15 17h4v4h-4z"/>
+</g></symbol>
+<symbol id="icon-journal" viewBox="0 0 32 32"><g shape-rendering="crispEdges">
+<path fill="#4a2a5a" d="M5 3h23v26H5V3z"/><path fill="#2f6bff" d="M7 3h19v23H7z"/>
+<path fill="#00e5ff" d="M7 3h4v23H7zM14 8h9v3h-9zM14 14h9v2h-9zM14 19h7v2h-7z"/>
+<path fill="#d6e4f0" d="M10 26h16v2H10z"/>
+</g></symbol>
+<symbol id="icon-about" viewBox="0 0 32 32"><g shape-rendering="crispEdges">
+<path fill="#4a2a5a" d="M5 2h4l5 5h5l5-5h4v10h2v12h-4v4H6v-4H2V12h3z"/>
+<path fill="#aabed0" d="M7 5l6 5h7l5-5v8h3v9h-4v4H8v-4H4v-9h3z"/>
+<path fill="#d6e4f0" d="M8 17h5v3h6v-3h5v6h-4v3h-8v-3H8z"/>
+<path fill="#00e5ff" d="M8 13h4v3H8zM20 13h4v3h-4z"/><path fill="#121c26" d="M14 19h4v3h-4z"/>
+</g></symbol>
+<symbol id="icon-guest" viewBox="0 0 32 32"><g shape-rendering="crispEdges">
+<path fill="#4a2a5a" d="M5 4h22v3h3v16h-9l-7 6H8v-6H3V7h2z"/>
+<path fill="#00e5ff" d="M6 6h20v3h2v12h-9l-8 6v-6H5V9h1z"/>
+<path fill="#2f6bff" d="M9 12h3v4H9zM15 12h3v4h-3zM21 12h3v4h-3z"/>
+</g></symbol>
+</defs></svg>
+<nav id="desktopShortcuts" aria-label="Desktop shortcuts">
+<button class="desktop-shortcut" type="button" data-shortcut="gamesTab"><svg aria-hidden="true"><use href="#icon-games"/></svg><span>Games</span></button>
+<button class="desktop-shortcut" type="button" data-shortcut="a"><svg aria-hidden="true"><use href="#icon-art"/></svg><span>Art</span></button>
+<button class="desktop-shortcut" type="button" data-shortcut="j"><svg aria-hidden="true"><use href="#icon-journal"/></svg><span>Journal</span></button>
+<button class="desktop-shortcut" type="button" data-shortcut="bio"><svg aria-hidden="true"><use href="#icon-about"/></svg><span>About Me</span></button>
+<button class="desktop-shortcut" type="button" data-shortcut="g"><svg aria-hidden="true"><use href="#icon-guest"/></svg><span>Guestbook</span></button>
+<button type="button" id="resetShortcuts">reset icons</button>
+</nav>
 
 <div class="win" id="journalWin" style="left:3%;top:150px;width:min(480px,92vw)"><div class="bar"><span>journal.exe</span><span>_ □ x</span></div><div class="body">
 <div class="tabs"><button class="on" data-t="j">journal</button><button data-t="a">art</button><button data-t="gamesTab">games</button><button data-t="bio">about me</button><button data-t="l">links</button><button data-t="g">guestbook</button></div>
@@ -216,6 +282,31 @@ const end=()=>{w.classList.remove('drag');removeEventListener('pointermove',mv);
 addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',end)}});
 // tabs
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='gamesTab'){gamesLibrary.showModal();return}const p=b.closest('.body');p.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.querySelector('#'+b.dataset.t).classList.add('on');if(b.dataset.t==='g')loadGuests()});
+
+// Desktop shortcuts
+const shortcutButtons=[...desktopShortcuts.querySelectorAll('[data-shortcut]')];
+const shortcutDefaults=[[0,0],[104,0],[208,0],[0,102],[104,102]];
+const shortcutStorage='neko-blog-desktop-shortcuts-v1';
+const desktopLayout=()=>matchMedia('(min-width:1220px)').matches;
+let shortcutPositions=shortcutDefaults.map(p=>[...p]);
+try{const saved=JSON.parse(localStorage.getItem(shortcutStorage));if(Array.isArray(saved)&&saved.length===shortcutDefaults.length&&saved.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))shortcutPositions=saved}catch(e){}
+function placeShortcuts(){shortcutButtons.forEach((b,i)=>{const [x,y]=shortcutPositions[i];b.style.left=desktopLayout()?x+'px':'';b.style.top=desktopLayout()?y+'px':''})}
+function storeShortcuts(){try{localStorage.setItem(shortcutStorage,JSON.stringify(shortcutPositions))}catch(e){}}
+placeShortcuts();addEventListener('resize',placeShortcuts);
+shortcutButtons.forEach((button,i)=>{
+let drag=null,suppressClick=false;
+button.addEventListener('pointerdown',e=>{if(!desktopLayout()||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:[...shortcutPositions[i]],moved:false};button.setPointerCapture(e.pointerId)});
+button.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;button.classList.add('dragging');
+const r=desktopShortcuts.getBoundingClientRect();shortcutPositions[i]=[Math.max(-r.left,Math.min(innerWidth-r.left-button.offsetWidth,drag.start[0]+dx)),Math.max(100-r.top,Math.min(innerHeight-r.top-button.offsetHeight,drag.start[1]+dy))];placeShortcuts()});
+function finish(e){if(!drag||drag.id!==e.pointerId)return;if(drag.moved){suppressClick=true;storeShortcuts()}drag=null;button.classList.remove('dragging')}
+button.addEventListener('pointerup',finish);button.addEventListener('pointercancel',finish);button.addEventListener('lostpointercapture',finish);
+button.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return}suppressClick=false;
+const tab=journalWin.querySelector('[data-t="'+button.dataset.shortcut+'"]');if(!tab)return;
+journalWin.style.zIndex=++z;tab.click();if(button.dataset.shortcut!=='gamesTab')journalWin.scrollIntoView({block:'nearest',behavior:'smooth'})})
+});
+resetShortcuts.onclick=()=>{shortcutPositions=shortcutDefaults.map(p=>[...p]);placeShortcuts();storeShortcuts()};
+
 // Guestbook
 const guestFeed='https://docs.google.com/spreadsheets/d/e/2PACX-1vTd6K7KKr0sEX4EQQfcxDQQ8IBnzgT79NbTQ8D2G_CXMng18IyeyTynFM8NLKvq7qvnedyio_Hd7GAX/pub?gid=1149601353&single=true&output=csv';
 const guestSubmit='https://docs.google.com/forms/d/e/1FAIpQLSca8sSLgJ4k_LBLKXXGJGKmGsrgehScRFf3hB1oDz6N4IWOFw/formResponse';
