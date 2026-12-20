@@ -148,6 +148,17 @@ body{font-size:20px}
 .now-cover{display:block;width:76px;height:76px;object-fit:cover;border:2px solid #4a2a5a;border-radius:5px;background:#0b1118}
 .apple-badge{display:block;width:112px;height:auto;margin:5px auto}
 .now-cover[hidden],.apple-badge[hidden]{display:none}
+
+/* Journal entries */
+.journal-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 10px;color:#00e5ff}
+.journal-heading h2{font-size:26px;margin:0}
+.journal-count{color:#aabed0;font-size:16px}
+#j .post{border:2px solid #4a2a5a;border-radius:8px;background:#1b2733;padding:10px;margin:0 0 10px;overflow-wrap:anywhere}
+#j .post h3{font-size:24px;line-height:1.15}
+#j .post-meta{display:inline-block;margin:5px 0 3px;padding:1px 7px;border:1px solid #4a2a5a;border-radius:5px;background:#121c26;color:#9be34c;font-size:16px}
+#j .post-text{white-space:pre-wrap;line-height:1.2;margin:5px 0;font-size:21px}
+.post-toggle{font:inherit;font-size:18px;color:#00e5ff;background:#121c26;border:2px solid #4a2a5a;border-radius:5px;padding:2px 9px;cursor:pointer}
+.post-toggle:hover,.post-toggle:focus-visible{border-color:#00e5ff}
 </style></head><body>
 <h1>⚔ ~ my base ~ ⚔</h1>
 <div class="marquee"><span>★ welcome to my base ★ drag the windows around! ★ play some music ★ click the furry ★ more coming soon ★</span></div>
@@ -483,8 +494,30 @@ artg.addEventListener('click',e=>{const card=e.target.closest('[data-art-index]'
 viewerClose.onclick=()=>artViewer.close();viewerPrev.onclick=()=>showArt(viewerIndex-1);viewerNext.onclick=()=>showArt(viewerIndex+1);
 artViewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showArt(viewerIndex-1)}else if(e.key==='ArrowRight'){e.preventDefault();showArt(viewerIndex+1)}});
 artViewer.addEventListener('click',e=>{if(e.target===artViewer){const r=artViewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)artViewer.close()}});
+
+const expandedPosts=new WeakSet();
+function postExcerpt(text){if(text.length<=280)return text;const cut=text.lastIndexOf(' ',280);return text.slice(0,cut>=200?cut:280).trimEnd()+'…'}
+function renderJournal(){
+const posts=db.posts||[];
+j.innerHTML='<div class="journal-heading"><h2>Journal</h2><span class="journal-count">'+posts.length+' '+(posts.length===1?'entry':'entries')+'</span></div>'+
+posts.map((p,i)=>{
+const full=String(p.x||''),long=full.length>280,open=long&&expandedPosts.has(p);
+return '<article class="post"><h3>'+esc(p.t||'untitled')+'</h3>'+
+(p.m?'<span class="post-meta">mood: '+esc(p.m)+'</span>':'')+
+'<div class="post-text" id="postText'+i+'">'+esc(open?full:postExcerpt(full))+'</div>'+
+(long?'<button type="button" class="post-toggle" data-post-toggle="'+i+'" aria-expanded="'+open+'" aria-controls="postText'+i+'">'+(open?'↑ show less':'↓ read more')+'</button>':'')+'</article>'
+}).join('')+(posts.length?'':'<p>No entries yet.</p>')
+}
+j.addEventListener('click',e=>{
+const button=e.target.closest('[data-post-toggle]');if(!button)return;
+const i=Number(button.dataset.postToggle),p=db.posts[i];if(!p)return;
+const open=!expandedPosts.has(p);if(open)expandedPosts.add(p);else expandedPosts.delete(p);
+const body=document.getElementById('postText'+i);body.textContent=open?String(p.x||''):postExcerpt(String(p.x||''));
+button.setAttribute('aria-expanded',String(open));button.textContent=open?'↑ show less':'↓ read more';
+if(!open&&button.getBoundingClientRect().top<0)button.closest('.post').scrollIntoView({block:'start'})
+});
 function render(){renderMood();renderStreak();renderAbout();renderGames();
-j.innerHTML=db.posts.map(p=>`<div class="post"><h3>${esc(p.t)}</h3><small>mood: ${esc(p.m||'')}</small><p>${esc(p.x).replace(/\n/g,'<br>')}</p></div>`).join('')||'<p>no posts yet</p>';
+renderJournal();
 artg.innerHTML=db.arts.map((a,i)=>`<button type="button" class="art-card" data-art-index="${i}" aria-label="View ${esc(a.t||'art')}"><span class="art-thumb">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" decoding="async">`:esc(a.e||'🎨')}</span><span class="art-caption">${esc(a.t||'untitled')}</span></button>`).join('')||'<p>No art yet.</p>';
 ml.innerHTML=db.posts.map((p,i)=>`<p><button class="del" onclick="db.posts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editPost(${i})">edit</button>📝 ${esc(p.t)}</p>`).join('')+db.arts.map((a,i)=>`<p><button class="del" onclick="db.arts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editArt(${i})">edit</button>🖼 ${esc(a.t)}</p>`).join('');}
 let eP=-1,eA=-1;
