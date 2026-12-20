@@ -41,6 +41,24 @@ h1{font-family:'Press Start 2P';font-size:clamp(18px,4vw,34px);text-align:center
 .viewer-controls{display:flex;justify-content:center;gap:8px;margin-top:8px}
 #artViewer button{font:inherit;background:#00e5ff;color:#000;border:2px solid #4a2a5a;border-radius:6px;cursor:pointer;padding:2px 10px}
 #ml{max-height:45vh;overflow:auto}
+.about-head{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start}
+.about-avatar{width:104px;aspect-ratio:1;object-fit:cover;border:3px solid #2f6bff;border-radius:9px;background:#17283c}
+.about-name{margin:0;color:#00e5ff;font-size:28px;overflow-wrap:anywhere}
+.about-age{margin:2px 0 8px;color:#d6e4f0}
+.interest-window{overflow:hidden;border:2px solid #4a2a5a;border-radius:6px;background:#0b1118}
+.interest-track,.interest-group{display:flex;align-items:center;width:max-content}
+.interest-track{animation:interest-scroll 35s linear infinite}
+.interest-group{gap:7px;padding:4px 7px 4px 0}
+.interest-chip{white-space:nowrap;color:#00e5ff;background:#1b2733;border:1px solid #2f6bff;border-radius:5px;padding:1px 7px;font-size:18px}
+@keyframes interest-scroll{to{transform:translateX(-50%)}}
+.interest-window:hover .interest-track,.interest-window.paused .interest-track{animation-play-state:paused}
+.interest-label{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:17px;color:#9be34c}
+#interestPause{font:inherit;font-size:15px;background:#1b2733;color:#d6e4f0;border:1px solid #4a2a5a;border-radius:4px;cursor:pointer}
+.about-description{white-space:pre-wrap;overflow-wrap:anywhere;border-top:2px dotted #2f6bff;margin-top:12px;padding-top:8px}
+#abedit textarea{min-height:120px}
+#abedit label{display:block;margin:6px 0}
+#aboutPreview{width:64px;height:64px;object-fit:cover;border:2px solid #2f6bff;border-radius:6px}
+@media(prefers-reduced-motion:reduce){.interest-track{animation:none;width:auto}.interest-group{width:auto;flex-wrap:wrap;padding:4px;gap:4px}.interest-group[aria-hidden=true]{display:none}#interestPause{display:none}}
 /* mp3 */
 .mp3{background:linear-gradient(#2a3a4a,#16212b);border-radius:14px;padding:12px;text-align:center;color:#fff}
 .screen{background:#05100a;color:#39ff14;border:3px inset #555;padding:6px;overflow:hidden;white-space:nowrap;border-radius:6px}
@@ -71,9 +89,15 @@ body{font-size:20px}
 <div class="marquee"><span>★ welcome to my base ★ drag the windows around! ★ play some music ★ click the furry ★ more coming soon ★</span></div>
 
 <div class="win" id="journalWin" style="left:3%;top:150px;width:min(480px,92vw)"><div class="bar"><span>journal.exe</span><span>_ □ x</span></div><div class="body">
-<div class="tabs"><button class="on" data-t="j">journal</button><button data-t="a">art</button><button data-t="l">links</button><button data-t="g">guestbook</button></div>
+<div class="tabs"><button class="on" data-t="j">journal</button><button data-t="a">art</button><button data-t="bio">about me</button><button data-t="l">links</button><button data-t="g">guestbook</button></div>
 <div class="tab on" id="j"></div>
 <div class="tab" id="a"><div class="art" id="artg"></div></div>
+<div class="tab" id="bio"><div class="about-head">
+<img class="about-avatar" id="aboutAvatar" src="media/avatar-wolf.svg" alt="Profile avatar">
+<div><h2 class="about-name" id="aboutName">Piotrek</h2><p class="about-age" id="aboutAge">Age: 21</p>
+<div class="interest-label"><span>Interests</span><button type="button" id="interestPause" aria-pressed="false">pause</button></div>
+<div class="interest-window" id="interestWindow"><div class="interest-track" id="interestTrack"></div></div></div>
+</div><div class="about-description" id="aboutDescription"></div></div>
 <div class="tab" id="l"><p>» <a href="https://neocities.org/browse">neocities</a><br>» <a href="https://nekoweb.org">nekoweb</a></p></div>
 <div class="tab" id="g">
 <form id="guestSign" class="guest-sign">
@@ -110,12 +134,21 @@ body{font-size:20px}
 
 <div class="win" id="adm" style="left:3%;top:760px;width:min(420px,92vw)"><div class="bar"><span>⚙ admin panel</span><span id="lock">🔒</span></div><div class="body">
 <small id="publishStatus" role="status">Auto publish ready</small>
-<div class="tabs"><button class="on" data-t="np">new post</button><button data-t="na">new art</button><button data-t="mg">manage</button><button data-t="mu">music</button><button data-t="duo">duolingo</button></div>
+<div class="tabs"><button class="on" data-t="np">new post</button><button data-t="na">new art</button><button data-t="mg">manage</button><button data-t="mu">music</button><button data-t="duo">duolingo</button><button data-t="abedit">about me</button></div>
+<div class="tab" id="abedit">
+<label>Name <input id="editAboutName" style="width:100%" maxlength="60"></label>
+<label>Age <input id="editAboutAge" type="number" min="0" max="120" style="width:90px"></label>
+<label>Interests (comma separated) <textarea id="editAboutInterests" rows="3"></textarea></label>
+<label>Description <textarea id="editAboutDescription" rows="6"></textarea></label>
+<label>Avatar <img id="aboutPreview" src="media/avatar-wolf.svg" alt="Current avatar"><input type="file" id="editAboutAvatar" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<button type="button" onclick="resetAboutAvatar()">use default avatar</button>
+<button type="button" id="saveAboutButton" onclick="saveAbout()">save about me</button><small id="aboutStatus" role="status"></small>
+</div>
 <div class="tab" id="duo"><p>Duolingo streak</p><label>Days <input id="duoDays" type="number" min="0" step="1" style="width:90px"></label><p><label>Language <input id="duoLanguage" style="width:100%" placeholder="🇩🇪 German"></label></p><button onclick="saveStreak()">save streak</button></div>
 <div class="tab on" id="np"><input id="pt" placeholder="title" style="width:100%"><input id="pm" placeholder="mood (e.g. hyped ⚡)" style="width:100%;margin-top:4px"><textarea id="px" rows="4" placeholder="write your post..."></textarea><button onclick="addPost()" id="pb">publish</button> <button id="pc" onclick="cancelEdit()" style="display:none">cancel</button></div>
 <div class="tab" id="na"><input id="at" placeholder="title" style="width:100%"><input type="file" id="af" accept="image/jpeg,image/png,image/webp,image/gif"><p>or emoji: <input id="ae" size="3" maxlength="4"></p><button onclick="addArt()" id="ab">add art</button> <button id="acx" onclick="cancelEdit()" style="display:none">cancel</button><small id="artUploadStatus" role="status"></small></div>
 <div class="tab" id="mu"><p>Upload mp3s. Song 1 is the default (first in player).</p><input type="file" id="mus" accept="audio/*" multiple><button onclick="addSongs()">add songs</button><div id="sl"></div></div>
-<div class="tab" id="mg"><div id="ml"></div><button onclick="recoverOld()">♻ recover old content</button> <button onclick="if(confirm('Delete ALL posts, art and songs?')){db={posts:[],arts:[],songs:[]};meta=[];save();render();renderSongs()}">delete all</button></div>
+<div class="tab" id="mg"><div id="ml"></div><button onclick="recoverOld()">♻ recover old content</button> <button onclick="if(confirm('Delete ALL posts, art and songs?')){Object.assign(db,{posts:[],arts:[],songs:[]});meta=[];save();render();renderSongs()}">delete all</button></div>
 </div></div>
 <style>#adm input{font:inherit;background:#0b1118;color:#d6e4f0;border:2px solid #2f6bff;border-radius:6px;padding:2px 6px}#adm button:not(.tabs button){font:inherit;background:#00e5ff;border:2px solid #000;border-radius:6px;cursor:pointer;margin-top:4px}.del{float:right;background:#ff3b3b!important;color:#fff}</style>
 <div class="cat" id="cat" style="left:40%;top:75%">🐺</div>
@@ -208,6 +241,29 @@ while(id===publishPoll){await new Promise(r=>setTimeout(r,2000));try{const r=awa
 async function save(){if(!canEdit)return;try{const r=await fetch(BASE+'api/save',{method:'POST',body:JSON.stringify(db)});if(!r.ok)throw 0;watchPublish()}catch(e){alert('Save failed – is server.py running?')}}
 async function upload(blob,name){try{const r=await fetch(BASE+'api/upload?name='+encodeURIComponent(name),{method:'POST',body:blob});return r.ok?(await r.json()).path:null}catch(e){alert('Upload failed');return null}}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const defaultAvatar='media/avatar-wolf.svg';
+const defaultAbout={name:'Piotrek',age:21,interests:['Games','Software','Hardware','AI','Movies','TV Shows','Anime','Social Media','Music','Books','Workout','Vineyard','Females'],description:"hey, I'm Piotrek! welcome to my little corner of the internet.\n\nI like making things, especially games, websites and random drawings. I'm learning Godot 4 and figuring out what makes a game fun to play. I usually have music on while I work, and I'm learning German on Duolingo too.\n\nThis blog is where I share sketches, projects and thoughts. Glad you're here!",avatar:defaultAvatar};
+let resetAvatar=false,avatarPreviewURL='';
+function renderAbout(){const a={...defaultAbout,...(db.about||{})};
+aboutName.textContent=a.name;aboutAge.textContent='Age: '+a.age;aboutAvatar.src=a.avatar||defaultAvatar;aboutDescription.textContent=a.description;
+interestTrack.replaceChildren();
+for(let i=0;i<2;i++){const group=document.createElement('div');group.className='interest-group';if(i)group.setAttribute('aria-hidden','true');
+for(const interest of a.interests||[]){const chip=document.createElement('span');chip.className='interest-chip';chip.textContent=interest;group.append(chip)}interestTrack.append(group)}
+interestTrack.style.animationDuration=Math.max(16,(a.interests||[]).length*2.7)+'s';
+editAboutName.value=a.name;editAboutAge.value=a.age;editAboutInterests.value=(a.interests||[]).join(', ');editAboutDescription.value=a.description;
+if(!editAboutAvatar.files.length&&!resetAvatar)aboutPreview.src=a.avatar||defaultAvatar}
+interestPause.onclick=()=>{const paused=interestWindow.classList.toggle('paused');interestPause.setAttribute('aria-pressed',String(paused));interestPause.textContent=paused?'play':'pause'};
+editAboutAvatar.onchange=()=>{resetAvatar=false;if(avatarPreviewURL)URL.revokeObjectURL(avatarPreviewURL);
+const f=editAboutAvatar.files[0];if(f){avatarPreviewURL=URL.createObjectURL(f);aboutPreview.src=avatarPreviewURL}else aboutPreview.src=db.about?.avatar||defaultAvatar};
+function resetAboutAvatar(){resetAvatar=true;editAboutAvatar.value='';if(avatarPreviewURL)URL.revokeObjectURL(avatarPreviewURL);avatarPreviewURL='';aboutPreview.src=defaultAvatar;aboutStatus.textContent='Default avatar selected. Save to apply.'}
+async function saveAbout(){if(!canEdit)return;const name=editAboutName.value.trim(),age=Number(editAboutAge.value),description=editAboutDescription.value.trim();
+if(!name||editAboutAge.value===''||!Number.isInteger(age)||age<0||age>120||!description){aboutStatus.textContent='Enter a name, valid age and description.';return}
+const interests=[...new Set(editAboutInterests.value.split(',').map(s=>s.trim()).filter(Boolean))];
+let avatar=resetAvatar?defaultAvatar:(db.about?.avatar||defaultAvatar);const f=editAboutAvatar.files[0];saveAboutButton.disabled=true;
+try{if(f){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[f.type];if(!ext){aboutStatus.textContent='Choose a JPG, PNG, WebP or GIF.';return}
+aboutStatus.textContent='Uploading avatar…';avatar=await upload(f,'avatar.'+ext);if(!avatar){aboutStatus.textContent='Avatar upload failed.';return}}
+db.about={name,age,interests,description,avatar};editAboutAvatar.value='';resetAvatar=false;if(avatarPreviewURL)URL.revokeObjectURL(avatarPreviewURL);avatarPreviewURL='';
+await save();renderAbout();aboutStatus.textContent='About me saved.'}finally{saveAboutButton.disabled=false}}
 let viewerIndex=0;
 function showArt(i){if(!db.arts.length)return;viewerIndex=(i+db.arts.length)%db.arts.length;const a=db.arts[viewerIndex];
 viewerTitle.textContent=(a.t||'untitled')+' · '+(viewerIndex+1)+' / '+db.arts.length;
@@ -217,7 +273,7 @@ artg.addEventListener('click',e=>{const card=e.target.closest('[data-art-index]'
 viewerClose.onclick=()=>artViewer.close();viewerPrev.onclick=()=>showArt(viewerIndex-1);viewerNext.onclick=()=>showArt(viewerIndex+1);
 artViewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showArt(viewerIndex-1)}else if(e.key==='ArrowRight'){e.preventDefault();showArt(viewerIndex+1)}});
 artViewer.addEventListener('click',e=>{if(e.target===artViewer){const r=artViewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)artViewer.close()}});
-function render(){renderMood();renderStreak();
+function render(){renderMood();renderStreak();renderAbout();
 j.innerHTML=db.posts.map(p=>`<div class="post"><h3>${esc(p.t)}</h3><small>mood: ${esc(p.m||'')}</small><p>${esc(p.x).replace(/\n/g,'<br>')}</p></div>`).join('')||'<p>no posts yet</p>';
 artg.innerHTML=db.arts.map((a,i)=>`<button type="button" class="art-card" data-art-index="${i}" aria-label="View ${esc(a.t||'art')}"><span class="art-thumb">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" decoding="async">`:esc(a.e||'🎨')}</span><span class="art-caption">${esc(a.t||'untitled')}</span></button>`).join('')||'<p>No art yet.</p>';
 ml.innerHTML=db.posts.map((p,i)=>`<p><button class="del" onclick="db.posts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editPost(${i})">edit</button>📝 ${esc(p.t)}</p>`).join('')+db.arts.map((a,i)=>`<p><button class="del" onclick="db.arts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editArt(${i})">edit</button>🖼 ${esc(a.t)}</p>`).join('');}

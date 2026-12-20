@@ -31,7 +31,8 @@ def git(*args, check=True):
 def publish():
     data = json.loads((ROOT / 'content.json').read_text())
     paths = ['content.json']
-    for item in [*data.get('arts', []), *data.get('songs', [])]:
+    for item in [*data.get('arts', []), *data.get('songs', []),
+                 {'img': (data.get('about') or {}).get('avatar', '')}]:
         for key in ('img', 'file'):
             name = item.get(key, '')
             if not isinstance(name, str):
