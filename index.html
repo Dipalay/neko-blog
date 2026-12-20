@@ -105,7 +105,22 @@ h1{font-family:'Press Start 2P';font-size:clamp(18px,4vw,34px);text-align:center
 .disc{width:70px;height:70px;border-radius:50%;margin:6px auto;background:conic-gradient(#00e5ff,#111,#2f6bff,#111,#00e5ff);border:3px solid #4a2a5a;position:relative}
 .disc:after{content:"";position:absolute;inset:26px;background:#0b1118;border-radius:50%;border:2px solid #4a2a5a}
 .spin{animation:s 2s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
-.cat{position:fixed;font-size:40px;cursor:pointer;user-select:none;z-index:50;transition:transform .2s}
+
+.cat{position:fixed;z-index:50;left:48%;top:65%;width:52px;height:52px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;user-select:none;transition:left 5s ease-in-out,top 5s ease-in-out}
+.cat-face{display:block;font-size:40px;line-height:1;animation:furry-idle 3s ease-in-out infinite;transform-origin:50% 80%;filter:drop-shadow(2px 3px 0 #050a12)}
+.cat:hover .cat-face,.cat:focus-visible .cat-face{animation:furry-tilt .6s ease-in-out infinite alternate}
+.cat:focus-visible{outline:2px solid #00e5ff;border-radius:8px}
+.cat.reacting .cat-face{animation:furry-hop .55s ease-out}
+.cat-bubble{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#121c26;border:2px solid #2f6bff;border-radius:7px;padding:3px 8px;color:#00e5ff;font:18px 'VT323',monospace;box-shadow:3px 3px #4a2a5a;pointer-events:none}
+.cat-bubble[hidden]{display:none}
+.furry-heart{position:fixed;z-index:51;pointer-events:none;color:#ff70ae;font-size:22px;animation:furry-float .8s ease-out forwards}
+@keyframes furry-idle{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes furry-tilt{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes furry-hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-18px) rotate(-14deg)}70%{transform:translateY(-8px) rotate(8deg)}}
+@keyframes furry-float{to{transform:translateY(-45px) scale(.6);opacity:0}}
+@media(max-width:800px){.cat{left:auto;right:14px;top:auto;bottom:16px;transition:none}.cat-bubble{left:auto;right:0;transform:none}}
+@media(prefers-reduced-motion:reduce){.cat{transition:none}.cat-face,.cat:hover .cat-face,.cat:focus-visible .cat-face,.cat.reacting .cat-face{animation:none}.furry-heart{display:none}}
+
 .spark{position:fixed;pointer-events:none;z-index:9999;animation:f 1s forwards}
 @keyframes f{to{transform:translateY(40px) scale(0) rotate(180deg);opacity:0}}
 .float{position:fixed;pointer-events:none;font-size:24px;animation:up linear infinite;opacity:.7;z-index:1}
@@ -288,7 +303,7 @@ body{font-size:20px}
 <div class="tab" id="mg"><div id="ml"></div><button onclick="recoverOld()">♻ recover old content</button> <button onclick="if(confirm('Delete ALL posts, art and songs?')){Object.assign(db,{posts:[],arts:[],songs:[]});meta=[];save();render();renderSongs()}">delete all</button></div>
 </div></div>
 <style>#adm input{font:inherit;background:#0b1118;color:#d6e4f0;border:2px solid #2f6bff;border-radius:6px;padding:2px 6px}#adm button:not(.tabs button){font:inherit;background:#00e5ff;border:2px solid #000;border-radius:6px;cursor:pointer;margin-top:4px}.del{float:right;background:#ff3b3b!important;color:#fff}</style>
-<div class="cat" id="cat" style="left:40%;top:75%">🐺</div>
+<button type="button" class="cat" id="cat" aria-label="Pet the furry"><span class="cat-face" aria-hidden="true">🐺</span><span class="cat-bubble" role="status" hidden></span></button>
 <script>
 // drag
 let z=10;document.querySelectorAll('.win').forEach(w=>{const b=w.querySelector('.bar');b.style.touchAction='none';
@@ -355,9 +370,26 @@ async function saveStreak(){const days=Number(duoDays.value),language=duoLanguag
 onmousemove=e=>{const s=document.createElement('div');s.className='spark';s.textContent=['✦','⚡','★','✧'][Math.random()*4|0];s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.color=['#00e5ff','#2f6bff','#ffb800'][Math.random()*3|0];document.body.append(s);setTimeout(()=>s.remove(),1000)};
 // floating bg
 for(let i=0;i<14;i++){const f=document.createElement('div');f.className='float';f.textContent=['☁','⚡','✦','★'][i%4];f.style.left=Math.random()*100+'vw';f.style.top='100vh';f.style.animationDuration=10+Math.random()*15+'s';f.style.animationDelay=-Math.random()*20+'s';document.body.append(f)}
-// cat
-cat.onclick=()=>{cat.textContent='🔥';cat.style.transform='translateY(-80px) rotate(360deg)';setTimeout(()=>{cat.style.transform='';cat.textContent='🐺'},600)};
-setInterval(()=>{cat.style.transition='left 3s,top 3s,transform .2s';cat.style.left=Math.random()*85+'%';cat.style.top=40+Math.random()*50+'%'},4000);
+// Furry companion
+const furry=document.getElementById('cat'),bubble=furry.querySelector('.cat-bubble');
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)'),wideFurry=matchMedia('(min-width: 1220px)');
+let furryTimer,heartTimer,petCount=0;
+function wanderFurry(){
+if(motionPreference.matches||!wideFurry.matches||furry.matches(':hover')||document.hidden)return;
+furry.style.left=(43+Math.random()*18)+'%';furry.style.top=(52+Math.random()*30)+'%'
+}
+function resetFurryPosition(){if(!wideFurry.matches){furry.style.left='';furry.style.top=''}else{furry.style.left='48%';furry.style.top='65%'}}
+wideFurry.addEventListener('change',resetFurryPosition);
+setInterval(wanderFurry,9000);
+furry.addEventListener('click',()=>{
+petCount++;const messages=['awoof! ♡','headpats!',':3','happy wolf!','more pets?'];
+bubble.textContent=messages[(petCount-1)%messages.length];bubble.hidden=false;
+furry.classList.remove('reacting');void furry.offsetWidth;furry.classList.add('reacting');
+clearTimeout(furryTimer);furryTimer=setTimeout(()=>{bubble.hidden=true;furry.classList.remove('reacting')},1600);
+if(motionPreference.matches)return;
+const r=furry.getBoundingClientRect();
+for(let i=0;i<4;i++){const heart=document.createElement('span');heart.className='furry-heart';heart.textContent=i%2?'✦':'♥';heart.style.left=(r.left+8+Math.random()*38)+'px';heart.style.top=(r.top+Math.random()*15)+'px';document.body.append(heart);setTimeout(()=>heart.remove(),850)}
+});
 // mp3 player: user playlist (IndexedDB) or built-in chiptune fallback
 const synth=[{n:'sleepy_pixels.mp3',s:[262,330,392,330,294,349,440,349]},{n:'rainy_day_tea.mp3',s:[220,262,330,262,196,247,294,247]},{n:'neko_dance.mp3',s:[392,392,523,392,440,440,587,440]}];
 let meta=[];
