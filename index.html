@@ -62,10 +62,21 @@ body{font-size:20px}
 <div class="tab on" id="j"></div>
 <div class="tab" id="a"><div class="art" id="artg"></div></div>
 <div class="tab" id="l"><p>» <a href="https://neocities.org/browse">neocities</a><br>» <a href="https://nekoweb.org">nekoweb</a></p></div>
-<div class="tab" id="g"><p>Leave a public message. Your name is optional.</p>
-<p><a href="https://docs.google.com/forms/d/19ojwa6p7OjOM_VqLSiFd5hpOZBkELAMCJwp7RHq9gQo/viewanalytics?usp=forms_home" target="_blank" rel="noopener">Read guestbook entries ↗</a></p>
-<iframe id="guestForm" title="Guestbook message form" data-src="https://docs.google.com/forms/d/e/1FAIpQLSca8sSLgJ4k_LBLKXXGJGKmGsrgehScRFf3hB1oDz6N4IWOFw/viewform?embedded=true" style="width:100%;height:520px;border:0;border-radius:8px">Loading form…</iframe>
-<p><a href="https://docs.google.com/forms/d/e/1FAIpQLSca8sSLgJ4k_LBLKXXGJGKmGsrgehScRFf3hB1oDz6N4IWOFw/viewform" target="_blank" rel="noopener">Open form in a new tab ↗</a></p></div>
+<div class="tab" id="g">
+<form id="guestSign" class="guest-sign">
+<input id="guestName" aria-label="Name (optional)" placeholder="name (optional)" maxlength="60">
+<textarea id="gt" rows="3" placeholder="say hi..." aria-label="Message" maxlength="1000" required></textarea>
+<button type="submit">sign</button>
+<small id="guestStatus" role="status"></small>
+</form>
+<div id="gl" aria-live="polite"></div></div>
+<style>
+.guest-sign input,.guest-sign textarea{font:inherit;width:100%;background:#0b1118;color:#d6e4f0;border:2px solid #4a2a5a;border-radius:6px;padding:4px 8px;margin:3px 0}
+.guest-sign button{font:inherit;background:#00e5ff;color:#000;border:2px solid #000;border-radius:6px;padding:2px 12px;cursor:pointer}
+.guest-sign small{display:block;color:#9be34c;font-size:16px}
+.guest-entry{border-bottom:2px dotted #2f6bff;padding:7px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.guest-entry b{color:#00e5ff}
+</style>
 </div></div>
 
 <div class="win" style="right:4%;top:170px;width:270px"><div class="bar"><span>♪ mp3 player</span><span>x</span></div><div class="body"><div class="mp3">
@@ -102,7 +113,29 @@ const mv=m=>{if(m.buttons===0)return end();w.style.left=m.clientX-dx+'px';w.styl
 const end=()=>{w.classList.remove('drag');removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);removeEventListener('blur',end)};
 addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',end)}});
 // tabs
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const p=b.closest('.body');p.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.querySelector('#'+b.dataset.t).classList.add('on');if(b.dataset.t==='g'&&!guestForm.src)guestForm.src=guestForm.dataset.src});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const p=b.closest('.body');p.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.querySelector('#'+b.dataset.t).classList.add('on');if(b.dataset.t==='g')loadGuests()});
+// Guestbook
+const guestFeed='https://docs.google.com/spreadsheets/d/e/2PACX-1vTd6K7KKr0sEX4EQQfcxDQQ8IBnzgT79NbTQ8D2G_CXMng18IyeyTynFM8NLKvq7qvnedyio_Hd7GAX/pub?gid=1149601353&single=true&output=csv';
+const guestSubmit='https://docs.google.com/forms/d/e/1FAIpQLSca8sSLgJ4k_LBLKXXGJGKmGsrgehScRFf3hB1oDz6N4IWOFw/formResponse';
+let guestEntries=[],guestPending=[];
+function parseGuestCSV(csv){const rows=[];let row=[],cell='',quoted=false;
+for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='"'){if(quoted&&csv[i+1]==='"'){cell+='"';i++}else quoted=!quoted}
+else if(c===','&&!quoted){row.push(cell);cell=''}
+else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&csv[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+if(cell||row.length){row.push(cell);rows.push(row)}return rows}
+function renderGuests(){gl.replaceChildren();const entries=[...guestPending,...guestEntries];
+if(!entries.length){const p=document.createElement('p');p.textContent='No messages yet.';gl.append(p);return}
+for(const entry of entries){const box=document.createElement('div'),name=document.createElement('b');box.className='guest-entry';name.textContent='» '+(entry.name||'Anonymous');box.append(name,document.createElement('br'),document.createTextNode(entry.message));gl.append(box)}}
+async function loadGuests(){try{const r=await fetch(guestFeed+'&t='+Date.now());if(!r.ok)throw 0;
+const rows=parseGuestCSV(await r.text());guestEntries=rows.slice(1).filter(r=>r[2]?.trim()).map(r=>({name:r[1]?.trim()||'',message:r[2].trim()})).reverse();
+guestPending=guestPending.filter(p=>!guestEntries.some(e=>e.name===p.name&&e.message===p.message));renderGuests()}
+catch(e){if(!guestEntries.length&&!guestPending.length)gl.textContent='Guestbook entries could not be loaded. Try again later.'}}
+guestSign.onsubmit=async e=>{e.preventDefault();const name=guestName.value.trim(),message=gt.value.trim();if(!message)return;
+const button=guestSign.querySelector('button');button.disabled=true;guestStatus.textContent='Sending…';
+try{const body=new URLSearchParams({'entry.1976066918':name,'entry.1254220879':message});
+await fetch(guestSubmit,{method:'POST',mode:'no-cors',body});guestPending.unshift({name,message});guestName.value=gt.value='';guestStatus.textContent='Sent. New entries may take a few minutes to appear for everyone.';renderGuests()}
+catch(e){guestStatus.textContent='Could not send. Please try again.'}finally{button.disabled=false}};
+setInterval(()=>{if(document.getElementById('g').classList.contains('on'))loadGuests()},60000);
 // mood
 const ms=['😴','😊','🥰','😎','🤪','😭','😡','🔥','🌈'];
 mood.onclick=()=>{if(!canEdit)return;const c=prompt('Type any emoji, or leave empty to cycle through presets:');db.mood=c&&c.trim()?c.trim():ms[(ms.indexOf(db.mood)+1)%ms.length];save();renderMood()};
