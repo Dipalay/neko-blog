@@ -70,6 +70,7 @@ body{font-size:20px}
 <div class="disc" id="disc"></div>
 <div class="viz" id="viz"></div>
 <div class="ctrl"><button id="prev">⏮</button><button id="play">▶</button><button id="next">⏭</button></div>
+<small id="autoplayHint" hidden>Click anywhere to start music</small>
 <div class="vol"><button class="v" id="vd" style="font:inherit;width:36px;height:36px;border-radius:50%;border:3px solid #4a2a5a;background:#1b2733;cursor:pointer">−</button><span id="vt">vol 5</span><button id="vu" style="font:inherit;width:36px;height:36px;border-radius:50%;border:3px solid #4a2a5a;background:#1b2733;cursor:pointer">+</button></div>
 </div></div></div>
 
@@ -80,6 +81,7 @@ body{font-size:20px}
 
 
 <div class="win" id="adm" style="left:3%;top:760px;width:min(420px,92vw)"><div class="bar"><span>⚙ admin panel</span><span id="lock">🔒</span></div><div class="body">
+<small id="publishStatus" role="status">Auto publish ready</small>
 <div class="tabs"><button class="on" data-t="np">new post</button><button data-t="na">new art</button><button data-t="mg">manage</button><button data-t="mu">music</button><button data-t="duo">duolingo</button></div>
 <div class="tab" id="duo"><p>Duolingo streak</p><label>Days <input id="duoDays" type="number" min="0" step="1" style="width:90px"></label><p><label>Language <input id="duoLanguage" style="width:100%" placeholder="🇩🇪 German"></label></p><button onclick="saveStreak()">save streak</button></div>
 <div class="tab on" id="np"><input id="pt" placeholder="title" style="width:100%"><input id="pm" placeholder="mood (e.g. hyped ⚡)" style="width:100%;margin-top:4px"><textarea id="px" rows="4" placeholder="write your post..."></textarea><button onclick="addPost()" id="pb">publish</button> <button id="pc" onclick="cancelEdit()" style="display:none">cancel</button></div>
@@ -125,11 +127,15 @@ function bars(){viz.querySelectorAll('i').forEach(b=>b.style.height=playing?(5+M
 function note(){const t=tracks()[ti];if(!t.s)return;const o=ac.createOscillator();o.type='square';o.frequency.value=t.s[step++%8];o.connect(gain);o.start();o.stop(ac.currentTime+.18);bars()}
 function stopAll(){clearInterval(timer);au.pause()}
 async function start(){stopAll();const t=tracks()[ti];show();
-if(t.file){au.src=t.file;au.volume=vol/10;try{await au.play()}catch(e){}timer=setInterval(bars,150)}
-else{if(!ac){ac=new AudioContext;gain=ac.createGain();gain.connect(ac.destination)}gain.gain.value=vol/20;timer=setInterval(note,250)}}
+try{if(t.file){au.src=t.file;au.volume=vol/10;await au.play();timer=setInterval(bars,150)}
+else{if(!ac){ac=new AudioContext;gain=ac.createGain();gain.connect(ac.destination)}await ac.resume();gain.gain.value=vol/20;timer=setInterval(note,250)}return true}catch(e){return false}}
 function ui(){play.textContent=playing?'⏸':'▶';disc.classList.toggle('spin',playing);if(!playing)bars()}
-async function toggle(){playing=!playing;ui();if(playing)await start();else{stopAll();bars()}}
-function go(d){const n=tracks().length;ti=(ti+d+n)%n;show();if(playing)start()}
+async function toggle(){playing=!playing;ui();if(playing){if(!await start()){playing=false;ui()}else autoplayHint.hidden=true}else{stopAll();bars()}}
+async function go(d){const n=tracks().length;ti=(ti+d+n)%n;show();if(playing&&!await start()){playing=false;ui()}}
+async function autoplay(){if(tracks()[ti].file&&await start()){playing=true;ui();return}
+autoplayHint.hidden=false;const gesture=async e=>{if(e.target.closest('#play')){cleanup();return}if(!playing){playing=true;ui();if(!await start()){playing=false;ui();return}}autoplayHint.hidden=true;cleanup()};
+function cleanup(){document.removeEventListener('pointerdown',gesture);document.removeEventListener('keydown',gesture);autoplayHint.hidden=true}
+document.addEventListener('pointerdown',gesture);document.addEventListener('keydown',gesture)}
 au.onended=()=>go(1);
 play.onclick=toggle;next.onclick=()=>go(1);prev.onclick=()=>go(-1);
 vu.onclick=()=>{vol=Math.min(10,vol+1);show()};vd.onclick=()=>{vol=Math.max(0,vol-1);show()};show();
@@ -148,7 +154,10 @@ async function load(){try{const r=await fetch(BASE+'content.json?'+Date.now());d
 meta=db.songs||[];
 if(isLocal){try{canEdit=(await fetch(BASE+'api/ping')).ok}catch(e){}}
 adm.style.display=canEdit?'':'none';render();renderSongs()}
-async function save(){if(!canEdit)return;try{const r=await fetch(BASE+'api/save',{method:'POST',body:JSON.stringify(db)});if(!r.ok)throw 0}catch(e){alert('Save failed – is server.py running?')}}
+let publishPoll=0;
+async function watchPublish(){const id=++publishPoll;publishStatus.textContent='Waiting to publish…';
+while(id===publishPoll){await new Promise(r=>setTimeout(r,2000));try{const r=await fetch(BASE+'api/publish-status');if(!r.ok)return;const s=await r.json();if(id!==publishPoll)return;publishStatus.textContent=s.message;if(s.status==='published'||s.status==='error')return}catch(e){publishStatus.textContent='Publish status unavailable';return}}}
+async function save(){if(!canEdit)return;try{const r=await fetch(BASE+'api/save',{method:'POST',body:JSON.stringify(db)});if(!r.ok)throw 0;watchPublish()}catch(e){alert('Save failed – is server.py running?')}}
 async function upload(blob,name){try{const r=await fetch(BASE+'api/upload?name='+encodeURIComponent(name),{method:'POST',body:blob});return r.ok?(await r.json()).path:null}catch(e){alert('Upload failed');return null}}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){renderMood();renderStreak();
@@ -172,5 +181,5 @@ if(ms.length){const d=await new Promise((r,j)=>{const q=indexedDB.open('blogmusi
 for(const m of ms){const bl=await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(m.id);q.onsuccess=()=>r(q.result)});
 if(bl){const file=await upload(bl,m.n);if(file){meta.push({file,n:m.n});n++}}}}}catch(e){}
 if(n){db.songs=meta;await save();render();renderSongs();alert('Recovered '+n+' items!')}else alert('Nothing found in this browser address. Open the site the same way you did when you added them (file:// or the earlier address), then try again.')}
-load();
+load().then(autoplay);
 </script></body></html>
