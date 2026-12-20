@@ -75,9 +75,13 @@ body{font-size:20px}
 
 <div class="win" style="right:6%;top:620px;width:220px"><div class="bar"><span>mood</span></div><div class="body" style="text-align:center">today I feel:<br><span id="mood" style="font-size:40px">😴</span><br><small id="mt">click to change</small></div></div>
 
+<div class="win" style="right:6%;top:810px;width:260px"><div class="bar" style="background:linear-gradient(90deg,#ffb800,#ff7043)"><span>🦉 duolingo</span></div><div class="body streak"><span class="streak-flame">🔥</span><strong id="streakDays">93</strong><span> day streak</span><div class="streak-lang" id="streakLang">🇩🇪 German</div></div></div>
+<style>.streak{text-align:center;background:linear-gradient(#252013,#121c26);border-radius:0 0 7px 7px}.streak-flame{font-size:36px}.streak strong{font-size:42px;color:#ffb800;text-shadow:2px 2px #703000}.streak-lang{margin-top:5px;color:#9be34c}</style>
+
 
 <div class="win" id="adm" style="left:3%;top:760px;width:min(420px,92vw)"><div class="bar"><span>⚙ admin panel</span><span id="lock">🔒</span></div><div class="body">
-<div class="tabs"><button class="on" data-t="np">new post</button><button data-t="na">new art</button><button data-t="mg">manage</button><button data-t="mu">music</button></div>
+<div class="tabs"><button class="on" data-t="np">new post</button><button data-t="na">new art</button><button data-t="mg">manage</button><button data-t="mu">music</button><button data-t="duo">duolingo</button></div>
+<div class="tab" id="duo"><p>Duolingo streak</p><label>Days <input id="duoDays" type="number" min="0" step="1" style="width:90px"></label><p><label>Language <input id="duoLanguage" style="width:100%" placeholder="🇩🇪 German"></label></p><button onclick="saveStreak()">save streak</button></div>
 <div class="tab on" id="np"><input id="pt" placeholder="title" style="width:100%"><input id="pm" placeholder="mood (e.g. hyped ⚡)" style="width:100%;margin-top:4px"><textarea id="px" rows="4" placeholder="write your post..."></textarea><button onclick="addPost()" id="pb">publish</button> <button id="pc" onclick="cancelEdit()" style="display:none">cancel</button></div>
 <div class="tab" id="na"><input id="at" placeholder="title" style="width:100%"><input type="file" id="af" accept="image/*"><p>or emoji: <input id="ae" size="3" maxlength="4"></p><button onclick="addArt()" id="ab">add art</button> <button id="acx" onclick="cancelEdit()" style="display:none">cancel</button></div>
 <div class="tab" id="mu"><p>Upload mp3s. Song 1 is the default (first in player).</p><input type="file" id="mus" accept="audio/*" multiple><button onclick="addSongs()">add songs</button><div id="sl"></div></div>
@@ -100,6 +104,8 @@ function gb(){const t=gt.value.trim();if(t){gl.insertAdjacentHTML('afterbegin','
 const ms=['😴','😊','🥰','😎','🤪','😭','😡','🔥','🌈'];
 mood.onclick=()=>{if(!canEdit)return;const c=prompt('Type any emoji, or leave empty to cycle through presets:');db.mood=c&&c.trim()?c.trim():ms[(ms.indexOf(db.mood)+1)%ms.length];save();renderMood()};
 function renderMood(){mood.textContent=db.mood||'😴';mood.style.cursor=canEdit?'pointer':'default';mt.style.display=canEdit?'':'none'}
+function renderStreak(){const d=db.duolingo||{days:93,language:'🇩🇪 German'};streakDays.textContent=d.days;streakLang.textContent=d.language;duoDays.value=d.days;duoLanguage.value=d.language}
+async function saveStreak(){const days=Number(duoDays.value),language=duoLanguage.value.trim();if(!canEdit||duoDays.value===''||!Number.isSafeInteger(days)||days<0||!language)return;db.duolingo={days,language};await save();renderStreak()}
 // cursor sparkles
 onmousemove=e=>{const s=document.createElement('div');s.className='spark';s.textContent=['✦','⚡','★','✧'][Math.random()*4|0];s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.color=['#00e5ff','#2f6bff','#ffb800'][Math.random()*3|0];document.body.append(s);setTimeout(()=>s.remove(),1000)};
 // floating bg
@@ -145,7 +151,7 @@ adm.style.display=canEdit?'':'none';render();renderSongs()}
 async function save(){if(!canEdit)return;try{const r=await fetch(BASE+'api/save',{method:'POST',body:JSON.stringify(db)});if(!r.ok)throw 0}catch(e){alert('Save failed – is server.py running?')}}
 async function upload(blob,name){try{const r=await fetch(BASE+'api/upload?name='+encodeURIComponent(name),{method:'POST',body:blob});return r.ok?(await r.json()).path:null}catch(e){alert('Upload failed');return null}}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function render(){renderMood();
+function render(){renderMood();renderStreak();
 j.innerHTML=db.posts.map(p=>`<div class="post"><h3>${esc(p.t)}</h3><small>mood: ${esc(p.m||'')}</small><p>${esc(p.x).replace(/\n/g,'<br>')}</p></div>`).join('')||'<p>no posts yet</p>';
 artg.innerHTML=db.arts.map(a=>`<div title="${esc(a.t)}" style="background:#1d3b57">${a.img?`<img src="${a.img}">`:esc(a.e||'🎨')}</div>`).join('');
 ml.innerHTML=db.posts.map((p,i)=>`<p><button class="del" onclick="db.posts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editPost(${i})">edit</button>📝 ${esc(p.t)}</p>`).join('')+db.arts.map((a,i)=>`<p><button class="del" onclick="db.arts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editArt(${i})">edit</button>🖼 ${esc(a.t)}</p>`).join('');}
