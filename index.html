@@ -62,7 +62,10 @@ body{font-size:20px}
 <div class="tab on" id="j"></div>
 <div class="tab" id="a"><div class="art" id="artg"></div></div>
 <div class="tab" id="l"><p>» <a href="https://neocities.org/browse">neocities</a><br>» <a href="https://nekoweb.org">nekoweb</a></p></div>
-<div class="tab" id="g"><textarea rows="3" id="gt" placeholder="say hi..."></textarea><button onclick="gb()">sign</button><div id="gl"></div></div>
+<div class="tab" id="g"><p>Leave a public message. Your name is optional.</p>
+<p><a href="https://docs.google.com/forms/d/19ojwa6p7OjOM_VqLSiFd5hpOZBkELAMCJwp7RHq9gQo/viewanalytics?usp=forms_home" target="_blank" rel="noopener">Read guestbook entries ↗</a></p>
+<iframe id="guestForm" title="Guestbook message form" data-src="https://docs.google.com/forms/d/e/1FAIpQLSca8sSLgJ4k_LBLKXXGJGKmGsrgehScRFf3hB1oDz6N4IWOFw/viewform?embedded=true" style="width:100%;height:520px;border:0;border-radius:8px">Loading form…</iframe>
+<p><a href="https://docs.google.com/forms/d/e/1FAIpQLSca8sSLgJ4k_LBLKXXGJGKmGsrgehScRFf3hB1oDz6N4IWOFw/viewform" target="_blank" rel="noopener">Open form in a new tab ↗</a></p></div>
 </div></div>
 
 <div class="win" style="right:4%;top:170px;width:270px"><div class="bar"><span>♪ mp3 player</span><span>x</span></div><div class="body"><div class="mp3">
@@ -99,9 +102,7 @@ const mv=m=>{if(m.buttons===0)return end();w.style.left=m.clientX-dx+'px';w.styl
 const end=()=>{w.classList.remove('drag');removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);removeEventListener('blur',end)};
 addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',end)}});
 // tabs
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const p=b.closest('.body');p.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.querySelector('#'+b.dataset.t).classList.add('on')});
-// guestbook
-function gb(){const t=gt.value.trim();if(t){gl.insertAdjacentHTML('afterbegin','<p>» '+t.replace(/</g,'&lt;')+'</p>');gt.value=''}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const p=b.closest('.body');p.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.querySelector('#'+b.dataset.t).classList.add('on');if(b.dataset.t==='g'&&!guestForm.src)guestForm.src=guestForm.dataset.src});
 // mood
 const ms=['😴','😊','🥰','😎','🤪','😭','😡','🔥','🌈'];
 mood.onclick=()=>{if(!canEdit)return;const c=prompt('Type any emoji, or leave empty to cycle through presets:');db.mood=c&&c.trim()?c.trim():ms[(ms.indexOf(db.mood)+1)%ms.length];save();renderMood()};
