@@ -142,6 +142,12 @@ body{font-size:20px}
 #resetShortcuts{display:none}
 }
 @media(prefers-reduced-motion:reduce){.desktop-shortcut svg{transition:none}}
+
+.now-art{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0}
+.now-art .disc{margin:0}
+.now-cover{display:block;width:76px;height:76px;object-fit:cover;border:2px solid #4a2a5a;border-radius:5px;background:#0b1118}
+.apple-badge{display:block;width:112px;height:auto;margin:5px auto}
+.now-cover[hidden],.apple-badge[hidden]{display:none}
 </style></head><body>
 <h1>⚔ ~ my base ~ ⚔</h1>
 <div class="marquee"><span>★ welcome to my base ★ drag the windows around! ★ play some music ★ click the furry ★ more coming soon ★</span></div>
@@ -227,7 +233,8 @@ body{font-size:20px}
 
 <div class="win" style="right:4%;top:170px;width:270px"><div class="bar"><span>♪ mp3 player</span><span>x</span></div><div class="body"><div class="mp3">
 <div class="screen"><span id="title"></span></div>
-<div class="disc" id="disc"></div>
+<div class="now-art"><img class="now-cover" id="nowCover" alt="Album artwork" referrerpolicy="no-referrer" hidden><div class="disc" id="disc"></div></div>
+<a id="appleMusicLink" class="apple-badge" target="_blank" rel="noopener" aria-label="Listen on Apple Music" hidden><img src="apple-music-badge.svg" alt="Listen on Apple Music" style="display:block;width:100%;height:auto"></a>
 <div class="viz" id="viz"></div>
 <div class="ctrl"><button id="prev">⏮</button><button id="play">▶</button><button id="next">⏭</button></div>
 <small id="autoplayHint" hidden>Click anywhere to start music</small>
@@ -348,8 +355,12 @@ let meta=[];
 const tracks=()=>meta.length?meta:synth;
 let ti=0,vol=5,playing=false,ac,gain,timer,step=0,au=new Audio(),curURL;
 const saveMeta=()=>{db.songs=meta;save();renderSongs()};
+nowCover.addEventListener('error',()=>{nowCover.hidden=true});
 for(let i=0;i<16;i++)viz.append(document.createElement('i'));
-function show(){const t=tracks()[ti];title.textContent='♪ '+(ti+1)+'. '+t.n+' ♪ ';vt.textContent='vol '+vol;if(gain)gain.gain.value=vol/20;au.volume=vol/10}
+function show(){const t=tracks()[ti];
+if(t.artwork){if(nowCover.getAttribute('src')!==t.artwork)nowCover.src=t.artwork;nowCover.hidden=false}else{nowCover.hidden=true;nowCover.removeAttribute('src')}
+if(t.musicLink){appleMusicLink.href=t.musicLink;appleMusicLink.hidden=false}else{appleMusicLink.hidden=true;appleMusicLink.removeAttribute('href')}
+title.textContent='♪ '+(ti+1)+'. '+t.n+' ♪ ';vt.textContent='vol '+vol;if(gain)gain.gain.value=vol/20;au.volume=vol/10}
 function bars(){viz.querySelectorAll('i').forEach(b=>b.style.height=playing?(5+Math.random()*35)*(vol/10)+'px':'5px')}
 function note(){const t=tracks()[ti];if(!t.s)return;const o=ac.createOscillator();o.type='square';o.frequency.value=t.s[step++%8];o.connect(gain);o.start();o.stop(ac.currentTime+.18);bars()}
 function stopAll(){clearInterval(timer);au.pause()}
