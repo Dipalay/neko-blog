@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>~ my base ~</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1118'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%2300e5ff' stroke-width='4'/%3E%3Cpath d='M36 8 18 36h12l-4 20 20-30H34z' fill='%2339ff14'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;overflow-x:hidden;font-family:'VT323',monospace;font-size:22px;color:#d6e4f0;
+background:#0b1118;background-image:radial-gradient(#1a2836 15%,transparent 16%),radial-gradient(#13202c 15%,transparent 16%);
+background-size:40px 40px;background-position:0 0,20px 20px;animation:bg 8s linear infinite}
+@keyframes bg{to{background-position:40px 40px,60px 60px}}
+h1{font-family:'Press Start 2P';font-size:clamp(18px,4vw,34px);text-align:center;margin:20px 0 4px;color:#00e5ff;text-shadow:3px 3px #000,6px 6px #2f6bff;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+.marquee{background:#2f6bff;color:#fff;border-top:3px dashed #fff;border-bottom:3px dashed #fff;overflow:hidden;white-space:nowrap}
+.marquee span{display:inline-block;padding-left:100%;animation:m 18s linear infinite}
+@keyframes m{to{transform:translateX(-100%)}}
+.win{position:absolute;background:#121c26;border:3px solid #4a2a5a;border-radius:10px;box-shadow:6px 6px 0 #2f6bff;min-width:260px;animation:pop .5s backwards}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}}
+.win .bar{cursor:grab;background:linear-gradient(90deg,#00e5ff,#2f6bff);color:#000;padding:4px 10px;font-family:'Press Start 2P';font-size:10px;display:flex;justify-content:space-between;border-radius:6px 6px 0 0;user-select:none}
+.win .bar:active{cursor:grabbing}
+.win .body{padding:12px}
+.win.drag{z-index:999;box-shadow:12px 12px 0 #00e5ff;transform:rotate(1.5deg)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{font:inherit;border:2px solid #4a2a5a;background:#1b2733;border-radius:8px 8px 0 0;color:#d6e4f0;padding:2px 10px;cursor:pointer;transition:.15s}
+.tabs button:hover{transform:translateY(-3px);background:#2a4a6a}
+.tabs button.on{background:#00e5ff;color:#000}
+.tab{display:none}.tab.on{display:block;animation:pop .3s}
+.post{border-bottom:2px dotted #2f6bff;padding:6px 0}.post h3{margin:0;color:#00e5ff}.post small{color:#999}
+.art{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.art div{aspect-ratio:1;border:2px solid #4a2a5a;border-radius:8px;display:grid;place-items:center;font-size:32px;transition:.3s;cursor:pointer}
+.art div:hover{transform:scale(1.2) rotate(8deg);z-index:2}
+/* mp3 */
+.mp3{background:linear-gradient(#2a3a4a,#16212b);border-radius:14px;padding:12px;text-align:center;color:#fff}
+.screen{background:#05100a;color:#39ff14;border:3px inset #555;padding:6px;overflow:hidden;white-space:nowrap;border-radius:6px}
+.screen span{display:inline-block;animation:m 8s linear infinite;padding-left:100%}
+.viz{display:flex;gap:3px;height:40px;align-items:flex-end;justify-content:center;margin:8px 0}
+.viz i{width:8px;background:#00e5ff;height:5px;transition:height .1s;border-radius:2px}
+.ctrl button{font:inherit;font-size:24px;width:44px;height:44px;border-radius:50%;border:3px solid #4a2a5a;background:#1b2733;cursor:pointer;margin:2px;transition:.1s;box-shadow:0 4px #4a2a5a}
+.ctrl button:active{transform:translateY(4px);box-shadow:none}
+.vol{display:flex;align-items:center;gap:6px;justify-content:center}
+.disc{width:70px;height:70px;border-radius:50%;margin:6px auto;background:conic-gradient(#00e5ff,#111,#2f6bff,#111,#00e5ff);border:3px solid #4a2a5a;position:relative}
+.disc:after{content:"";position:absolute;inset:26px;background:#0b1118;border-radius:50%;border:2px solid #4a2a5a}
+.spin{animation:s 2s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+.cat{position:fixed;font-size:40px;cursor:pointer;user-select:none;z-index:50;transition:transform .2s}
+.spark{position:fixed;pointer-events:none;z-index:9999;animation:f 1s forwards}
+@keyframes f{to{transform:translateY(40px) scale(0) rotate(180deg);opacity:0}}
+.float{position:fixed;pointer-events:none;font-size:24px;animation:up linear infinite;opacity:.7;z-index:1}
+@keyframes up{from{transform:translateY(0)}to{transform:translateY(-110vh) rotate(360deg)}}
+textarea{background:#0b1118;color:#d6e4f0;width:100%;font:inherit;border:2px solid #4a2a5a;border-radius:6px}
+a{color:#39ff14}.post small{color:#7a8da0}@media(max-width:800px){
+body{font-size:20px}
+.win{position:static!important;width:auto!important;max-width:none!important;margin:16px 12px!important;transform:none!important}
+.win .bar{cursor:default}
+.win .body{overflow-wrap:anywhere}
+}
+</style></head><body>
+<h1>⚔ ~ my base ~ ⚔</h1>
+<div class="marquee"><span>★ welcome to my base ★ drag the windows around! ★ play some music ★ click the furry ★ more coming soon ★</span></div>
+
+<div class="win" style="left:3%;top:150px;width:min(480px,92vw)"><div class="bar"><span>journal.exe</span><span>_ □ x</span></div><div class="body">
+<div class="tabs"><button class="on" data-t="j">journal</button><button data-t="a">art</button><button data-t="l">links</button><button data-t="g">guestbook</button></div>
+<div class="tab on" id="j"></div>
+<div class="tab" id="a"><div class="art" id="artg"></div></div>
+<div class="tab" id="l"><p>» <a href="https://neocities.org/browse">neocities</a><br>» <a href="https://nekoweb.org">nekoweb</a></p></div>
+<div class="tab" id="g"><textarea rows="3" id="gt" placeholder="say hi..."></textarea><button onclick="gb()">sign</button><div id="gl"></div></div>
+</div></div>
+
+<div class="win" style="right:4%;top:170px;width:270px"><div class="bar"><span>♪ mp3 player</span><span>x</span></div><div class="body"><div class="mp3">
+<div class="screen"><span id="title"></span></div>
+<div class="disc" id="disc"></div>
+<div class="viz" id="viz"></div>
+<div class="ctrl"><button id="prev">⏮</button><button id="play">▶</button><button id="next">⏭</button></div>
+<div class="vol"><button class="v" id="vd" style="font:inherit;width:36px;height:36px;border-radius:50%;border:3px solid #4a2a5a;background:#1b2733;cursor:pointer">−</button><span id="vt">vol 5</span><button id="vu" style="font:inherit;width:36px;height:36px;border-radius:50%;border:3px solid #4a2a5a;background:#1b2733;cursor:pointer">+</button></div>
+</div></div></div>
+
+<div class="win" style="right:6%;top:620px;width:220px"><div class="bar"><span>mood</span></div><div class="body" style="text-align:center">today I feel:<br><span id="mood" style="font-size:40px">😴</span><br><small id="mt">click to change</small></div></div>
+
+
+<div class="win" id="adm" style="left:3%;top:760px;width:min(420px,92vw)"><div class="bar"><span>⚙ admin panel</span><span id="lock">🔒</span></div><div class="body">
+<div class="tabs"><button class="on" data-t="np">new post</button><button data-t="na">new art</button><button data-t="mg">manage</button><button data-t="mu">music</button></div>
+<div class="tab on" id="np"><input id="pt" placeholder="title" style="width:100%"><input id="pm" placeholder="mood (e.g. hyped ⚡)" style="width:100%;margin-top:4px"><textarea id="px" rows="4" placeholder="write your post..."></textarea><button onclick="addPost()" id="pb">publish</button> <button id="pc" onclick="cancelEdit()" style="display:none">cancel</button></div>
+<div class="tab" id="na"><input id="at" placeholder="title" style="width:100%"><input type="file" id="af" accept="image/*"><p>or emoji: <input id="ae" size="3" maxlength="4"></p><button onclick="addArt()" id="ab">add art</button> <button id="acx" onclick="cancelEdit()" style="display:none">cancel</button></div>
+<div class="tab" id="mu"><p>Upload mp3s. Song 1 is the default (first in player).</p><input type="file" id="mus" accept="audio/*" multiple><button onclick="addSongs()">add songs</button><div id="sl"></div></div>
+<div class="tab" id="mg"><div id="ml"></div><button onclick="recoverOld()">♻ recover old content</button> <button onclick="if(confirm('Delete ALL posts, art and songs?')){db={posts:[],arts:[],songs:[]};meta=[];save();render();renderSongs()}">delete all</button></div>
+</div></div>
+<style>#adm input{font:inherit;background:#0b1118;color:#d6e4f0;border:2px solid #2f6bff;border-radius:6px;padding:2px 6px}#adm button:not(.tabs button){font:inherit;background:#00e5ff;border:2px solid #000;border-radius:6px;cursor:pointer;margin-top:4px}.del{float:right;background:#ff3b3b!important;color:#fff}.art img{width:100%;height:100%;object-fit:cover;border-radius:6px}</style>
+<div class="cat" id="cat" style="left:40%;top:75%">🐺</div>
+<script>
+// drag
+let z=10;document.querySelectorAll('.win').forEach(w=>{const b=w.querySelector('.bar');b.style.touchAction='none';
+b.onpointerdown=e=>{if(e.button)return;e.preventDefault();const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top+scrollY;w.style.zIndex=++z;w.classList.add('drag');w.style.right='auto';
+const mv=m=>{if(m.buttons===0)return end();w.style.left=m.clientX-dx+'px';w.style.top=m.clientY+scrollY-dy+'px'};
+const end=()=>{w.classList.remove('drag');removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);removeEventListener('blur',end)};
+addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',end)}});
+// tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const p=b.closest('.body');p.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.querySelector('#'+b.dataset.t).classList.add('on')});
+// guestbook
+function gb(){const t=gt.value.trim();if(t){gl.insertAdjacentHTML('afterbegin','<p>» '+t.replace(/</g,'&lt;')+'</p>');gt.value=''}}
+// mood
+const ms=['😴','😊','🥰','😎','🤪','😭','😡','🔥','🌈'];
+mood.onclick=()=>{if(!canEdit)return;const c=prompt('Type any emoji, or leave empty to cycle through presets:');db.mood=c&&c.trim()?c.trim():ms[(ms.indexOf(db.mood)+1)%ms.length];save();renderMood()};
+function renderMood(){mood.textContent=db.mood||'😴';mood.style.cursor=canEdit?'pointer':'default';mt.style.display=canEdit?'':'none'}
+// cursor sparkles
+onmousemove=e=>{const s=document.createElement('div');s.className='spark';s.textContent=['✦','⚡','★','✧'][Math.random()*4|0];s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.color=['#00e5ff','#2f6bff','#ffb800'][Math.random()*3|0];document.body.append(s);setTimeout(()=>s.remove(),1000)};
+// floating bg
+for(let i=0;i<14;i++){const f=document.createElement('div');f.className='float';f.textContent=['☁','⚡','✦','★'][i%4];f.style.left=Math.random()*100+'vw';f.style.top='100vh';f.style.animationDuration=10+Math.random()*15+'s';f.style.animationDelay=-Math.random()*20+'s';document.body.append(f)}
+// cat
+cat.onclick=()=>{cat.textContent='🔥';cat.style.transform='translateY(-80px) rotate(360deg)';setTimeout(()=>{cat.style.transform='';cat.textContent='🐺'},600)};
+setInterval(()=>{cat.style.transition='left 3s,top 3s,transform .2s';cat.style.left=Math.random()*85+'%';cat.style.top=40+Math.random()*50+'%'},4000);
+// mp3 player: user playlist (IndexedDB) or built-in chiptune fallback
+const synth=[{n:'sleepy_pixels.mp3',s:[262,330,392,330,294,349,440,349]},{n:'rainy_day_tea.mp3',s:[220,262,330,262,196,247,294,247]},{n:'neko_dance.mp3',s:[392,392,523,392,440,440,587,440]}];
+let meta=[];
+const tracks=()=>meta.length?meta:synth;
+let ti=0,vol=5,playing=false,ac,gain,timer,step=0,au=new Audio(),curURL;
+const saveMeta=()=>{db.songs=meta;save();renderSongs()};
+for(let i=0;i<16;i++)viz.append(document.createElement('i'));
+function show(){const t=tracks()[ti];title.textContent='♪ '+(ti+1)+'. '+t.n+' ♪ ';vt.textContent='vol '+vol;if(gain)gain.gain.value=vol/20;au.volume=vol/10}
+function bars(){viz.querySelectorAll('i').forEach(b=>b.style.height=playing?(5+Math.random()*35)*(vol/10)+'px':'5px')}
+function note(){const t=tracks()[ti];if(!t.s)return;const o=ac.createOscillator();o.type='square';o.frequency.value=t.s[step++%8];o.connect(gain);o.start();o.stop(ac.currentTime+.18);bars()}
+function stopAll(){clearInterval(timer);au.pause()}
+async function start(){stopAll();const t=tracks()[ti];show();
+if(t.file){au.src=t.file;au.volume=vol/10;try{await au.play()}catch(e){}timer=setInterval(bars,150)}
+else{if(!ac){ac=new AudioContext;gain=ac.createGain();gain.connect(ac.destination)}gain.gain.value=vol/20;timer=setInterval(note,250)}}
+function ui(){play.textContent=playing?'⏸':'▶';disc.classList.toggle('spin',playing);if(!playing)bars()}
+async function toggle(){playing=!playing;ui();if(playing)await start();else{stopAll();bars()}}
+function go(d){const n=tracks().length;ti=(ti+d+n)%n;show();if(playing)start()}
+au.onended=()=>go(1);
+play.onclick=toggle;next.onclick=()=>go(1);prev.onclick=()=>go(-1);
+vu.onclick=()=>{vol=Math.min(10,vol+1);show()};vd.onclick=()=>{vol=Math.max(0,vol-1);show()};show();
+// admin music
+function renderSongs(){if(ti>=tracks().length)ti=0;show();
+sl.innerHTML=meta.length?meta.map((m,i)=>`<p><b>${i+1}.</b> ${esc(m.n)}${i==0?' ⭐default':''}<br><button onclick="mv(${i},-1)">↑</button><button onclick="mv(${i},1)">↓</button><button onclick="rn(${i})">rename</button><button class="del" style="float:none" onclick="rm(${i})">x</button></p>`).join(''):'<p>No songs yet – using built-in chiptune demo tracks.</p>'}
+async function addSongs(){for(const f of mus.files){const file=await upload(f,f.name);if(file)meta.push({file,n:f.name})}mus.value='';saveMeta()}
+function mv(i,d){const j=i+d;if(j<0||j>=meta.length)return;[meta[i],meta[j]]=[meta[j],meta[i]];saveMeta()}
+function rn(i){const n=prompt('Song name',meta[i].n);if(n){meta[i].n=n;saveMeta()}}
+async function rm(i){meta.splice(i,1);if(playing){playing=false;stopAll();ui()}saveMeta()}
+// content store
+let db={posts:[],arts:[],songs:[]},canEdit=false;
+const isFile=location.protocol==='file:',BASE=isFile?'http://localhost:8000/':'';
+const isLocal=isFile||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+async function load(){try{const r=await fetch(BASE+'content.json?'+Date.now());db=Object.assign({posts:[],arts:[],songs:[]},await r.json())}catch(e){}
+meta=db.songs||[];
+if(isLocal){try{canEdit=(await fetch(BASE+'api/ping')).ok}catch(e){}}
+adm.style.display=canEdit?'':'none';render();renderSongs()}
+async function save(){if(!canEdit)return;try{const r=await fetch(BASE+'api/save',{method:'POST',body:JSON.stringify(db)});if(!r.ok)throw 0}catch(e){alert('Save failed – is server.py running?')}}
+async function upload(blob,name){try{const r=await fetch(BASE+'api/upload?name='+encodeURIComponent(name),{method:'POST',body:blob});return r.ok?(await r.json()).path:null}catch(e){alert('Upload failed');return null}}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){renderMood();
+j.innerHTML=db.posts.map(p=>`<div class="post"><h3>${esc(p.t)}</h3><small>mood: ${esc(p.m||'')}</small><p>${esc(p.x).replace(/\n/g,'<br>')}</p></div>`).join('')||'<p>no posts yet</p>';
+artg.innerHTML=db.arts.map(a=>`<div title="${esc(a.t)}" style="background:#1d3b57">${a.img?`<img src="${a.img}">`:esc(a.e||'🎨')}</div>`).join('');
+ml.innerHTML=db.posts.map((p,i)=>`<p><button class="del" onclick="db.posts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editPost(${i})">edit</button>📝 ${esc(p.t)}</p>`).join('')+db.arts.map((a,i)=>`<p><button class="del" onclick="db.arts.splice(${i},1);cancelEdit();save();render()">x</button><button class="del" style="background:#2f6bff!important" onclick="editArt(${i})">edit</button>🖼 ${esc(a.t)}</p>`).join('');}
+let eP=-1,eA=-1;
+function showTab(id){const b=adm.querySelector('.body');b.querySelectorAll('.tabs button,.tab').forEach(x=>x.classList.remove('on'));b.querySelector(`[data-t=${id}]`).classList.add('on');document.getElementById(id).classList.add('on')}
+function cancelEdit(){eP=eA=-1;pt.value=pm.value=px.value=at.value=ae.value=af.value='';pb.textContent='publish';ab.textContent='add art';pc.style.display=acx.style.display='none'}
+function editPost(i){cancelEdit();eP=i;const p=db.posts[i];pt.value=p.t;pm.value=p.m||'';px.value=p.x;pb.textContent='save changes';pc.style.display='';showTab('np')}
+function editArt(i){cancelEdit();eA=i;const a=db.arts[i];at.value=a.t;ae.value=a.e||'';ab.textContent='save changes (pick file to replace image)';acx.style.display='';showTab('na')}
+function addPost(){if(!pt.value.trim()&&!px.value.trim())return;const o={t:pt.value||'untitled',m:pm.value,x:px.value};if(eP>=0)db.posts[eP]=o;else db.posts.unshift(o);cancelEdit();save();render()}
+function addArt(){const f=af.files[0],t=at.value||'untitled';const done=o=>{if(eA>=0){const old=db.arts[eA];db.arts[eA]=Object.assign({},old,{t},o);if(o.img)delete db.arts[eA].e;else if(o.e&&!o.img)delete db.arts[eA].img}else db.arts.unshift(Object.assign({t},o));cancelEdit();save();render()};
+if(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,400/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(async bl=>{const p=await upload(bl,'art.jpg');if(p)done({img:p})},'image/jpeg',.85)};im.src=r.result};r.readAsDataURL(f)}else if(eA>=0)done(ae.value?{e:ae.value}:{});else if(ae.value)done({e:ae.value})}
+async function recoverOld(){let n=0;
+try{const o=JSON.parse(localStorage.getItem('blog')||'null');
+if(o){for(const p of o.posts||[]){db.posts.push(p);n++}
+for(const a of o.arts||[]){if(a.img&&a.img.startsWith('data:')){const bl=await (await fetch(a.img)).blob();const p=await upload(bl,'art.jpg');if(p)a.img=p;else continue}db.arts.push(a);n++}}}catch(e){}
+try{const ms=JSON.parse(localStorage.getItem('songs')||'[]');
+if(ms.length){const d=await new Promise((r,j)=>{const q=indexedDB.open('blogmusic',1);q.onsuccess=()=>r(q.result);q.onerror=j});
+for(const m of ms){const bl=await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(m.id);q.onsuccess=()=>r(q.result)});
+if(bl){const file=await upload(bl,m.n);if(file){meta.push({file,n:m.n});n++}}}}}catch(e){}
+if(n){db.songs=meta;await save();render();renderSongs();alert('Recovered '+n+' items!')}else alert('Nothing found in this browser address. Open the site the same way you did when you added them (file:// or the earlier address), then try again.')}
+load();
+</script></body></html>
